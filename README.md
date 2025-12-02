@@ -81,7 +81,7 @@ desafio-qa-automation/
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/seu-usuario/desafio-qa-automation.git
+git clone https://github.com/ArthurDouradoDev/desafio-qa
 cd desafio-qa-automation
 ```
 

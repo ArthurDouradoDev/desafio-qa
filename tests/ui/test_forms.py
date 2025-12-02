@@ -18,7 +18,7 @@ def test_form(driver):
     forms_page.submit_form(driver)
 
     expected_response = "Thanks for submitting the form"
-    response = forms_page.validate_popup(driver, expected_response)
+    response = forms_page.validate_popup(driver)
     assert response == expected_response, f"Erro: Esperava '{expected_response}', mas retornou '{response}'"
     forms_page.close_popup(driver)
 

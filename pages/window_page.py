@@ -9,7 +9,18 @@ def open_page(driver):
     driver.maximize_window()
     driver.get("https://demoqa.com/")
 
+def remove_blocking_elements(driver):
+    # Remove banners de propaganda e o footer que atrapalham cliques
+    driver.execute_script("document.getElementById('fixedban').style.display = 'none';")
+    driver.execute_script("document.querySelector('footer').style.display = 'none';")
+
+    driver.execute_script("""
+        var ads = document.querySelectorAll("iframe[id^='google_ads_iframe']");
+        ads.forEach(function(ad) { ad.remove(); });
+    """)
+
 def access_windows_page(driver):
+    remove_blocking_elements(driver)
     actions = ActionChains(driver)
     wait = WebDriverWait(driver, 10)
 

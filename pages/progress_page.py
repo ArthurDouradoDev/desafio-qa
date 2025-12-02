@@ -9,8 +9,19 @@ def open_page(driver):
     driver.maximize_window()
     driver.get("https://demoqa.com/")
 
+def remove_blocking_elements(driver):
+    # Remove banners de propaganda e o footer que atrapalham cliques
+    driver.execute_script("document.getElementById('fixedban').style.display = 'none';")
+    driver.execute_script("document.querySelector('footer').style.display = 'none';")
+
+    driver.execute_script("""
+        var ads = document.querySelectorAll("iframe[id^='google_ads_iframe']");
+        ads.forEach(function(ad) { ad.remove(); });
+    """)
+
 # Navegacao até o Widget
 def access_progress_page(driver):
+    remove_blocking_elements(driver)
     actions = ActionChains(driver)
     #1 - Widgets
     button_widgets = driver.find_element(By.XPATH, "//h5[text()='Widgets']")
@@ -27,6 +38,7 @@ def access_progress_page(driver):
     driver.execute_script("arguments[0].click();", button_menu_progress)
 
 def run_process_until(driver, stop_limit):
+    remove_blocking_elements(driver)
     # Inicia a barra e para quando atingir o limite definido.
     # Retorna o valor em que parou.
     button_start_stop = driver.find_element(By.ID, "startStopButton")
@@ -52,6 +64,7 @@ def run_process_until(driver, stop_limit):
     return valor_final
 
 def finish_and_reset(driver):
+    remove_blocking_elements(driver)
     # Continua o processo até 100% e reseta.
     button_start_stop = driver.find_element(By.ID, "startStopButton")
     
@@ -68,6 +81,7 @@ def finish_and_reset(driver):
     time.sleep(2) #Pausa Visual
 
 def get_progress_value(driver):
+    remove_blocking_elements(driver)
     # Funcao auxiliar para validar o valor atual da barra
     barra_progresso = driver.find_element(By.CSS_SELECTOR, ".progress-bar")
     valor_texto = barra_progresso.get_attribute("aria-valuenow")

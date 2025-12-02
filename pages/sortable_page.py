@@ -8,7 +8,18 @@ def open_page(driver):
     driver.maximize_window()
     driver.get("https://demoqa.com/")
 
+def remove_blocking_elements(driver):
+    # Remove banners de propaganda e o footer que atrapalham cliques
+    driver.execute_script("document.getElementById('fixedban').style.display = 'none';")
+    driver.execute_script("document.querySelector('footer').style.display = 'none';")
+
+    driver.execute_script("""
+        var ads = document.querySelectorAll("iframe[id^='google_ads_iframe']");
+        ads.forEach(function(ad) { ad.remove(); });
+    """)
+
 def access_sortable_page(driver):
+    remove_blocking_elements(driver)
     actions = ActionChains(driver)
     wait = WebDriverWait(driver, 10)
 
@@ -23,11 +34,13 @@ def access_sortable_page(driver):
     driver.execute_script("arguments[0].click();", menu_sortable)
 
 def get_current_order(driver):
+    remove_blocking_elements(driver)
     # Retorna uma lista com a ordem atual dos itens na tela
     elements = driver.find_elements(By.CSS_SELECTOR, ".vertical-list-container .list-group-item")
     return [element.text for element in elements]
 
 def sort_by_list(driver, target_order):
+    remove_blocking_elements(driver)
     actions = ActionChains(driver)
     
     # Antes de comecar, defini para mover a lista inteira para o meio da tela, para evitar problemas com o footer

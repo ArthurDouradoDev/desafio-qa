@@ -8,7 +8,18 @@ def open_page(driver):
     driver.maximize_window()
     driver.get("https://demoqa.com/")
 
+def remove_blocking_elements(driver):
+    # Remove banners de propaganda e o footer que atrapalham cliques
+    driver.execute_script("document.getElementById('fixedban').style.display = 'none';")
+    driver.execute_script("document.querySelector('footer').style.display = 'none';")
+
+    driver.execute_script("""
+        var ads = document.querySelectorAll("iframe[id^='google_ads_iframe']");
+        ads.forEach(function(ad) { ad.remove(); });
+    """)
+
 def access_web_table(driver):
+    remove_blocking_elements(driver)
     actions = ActionChains(driver)
     wait = WebDriverWait(driver, 20)
 
@@ -23,10 +34,12 @@ def access_web_table(driver):
     driver.execute_script("arguments[0].click();", menu_table)
 
 def click_add_record(driver):
+    remove_blocking_elements(driver)
     button_add = driver.find_element(By.ID, "addNewRecordButton")
     button_add.click()
 
 def fill_registration_form(driver, information):
+    remove_blocking_elements(driver)
     # Preenche o nome do usuario
     input_firstname = driver.find_element(By.ID, "firstName")
     input_firstname.send_keys(f"{information['firstName']}")
@@ -52,10 +65,12 @@ def fill_registration_form(driver, information):
     input_department.send_keys(f"{information['department']}")
 
 def submit_form(driver):
+    remove_blocking_elements(driver)
     button_submit = driver.find_element(By.ID, "submit")
     button_submit.click()
 
 def search_record(driver, keyword):
+    remove_blocking_elements(driver)
     wait = WebDriverWait(driver, 10)
     # Digita no campo de busca para filtrar a tabela
     input_searchbox = wait.until(EC.element_to_be_clickable((By.ID, "searchBox")))
@@ -65,6 +80,7 @@ def search_record(driver, keyword):
     time.sleep(1) # Espera visual para a tabela filtrar
 
 def edit_record(driver, extra_text):
+    remove_blocking_elements(driver)
     # Clica no lápis
     edit_icon = driver.find_element(By.CSS_SELECTOR, "span[title='Edit']")
     edit_icon.click()

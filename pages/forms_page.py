@@ -14,8 +14,19 @@ def open_page(driver):
     driver.maximize_window()
     driver.get("https://demoqa.com/")
 
+def remove_blocking_elements(driver):
+    # Remove banners de propaganda e o footer que atrapalham cliques
+    driver.execute_script("document.getElementById('fixedban').style.display = 'none';")
+    driver.execute_script("document.querySelector('footer').style.display = 'none';")
+
+    driver.execute_script("""
+        var ads = document.querySelectorAll("iframe[id^='google_ads_iframe']");
+        ads.forEach(function(ad) { ad.remove(); });
+    """)
+
 # Encontrar o elemento de "Forms" e acessar
 def access_forms_page(driver):
+    remove_blocking_elements(driver)
     wait = WebDriverWait(driver, 10)
     actions = ActionChains(driver)
     
@@ -31,8 +42,8 @@ def access_forms_page(driver):
     button_practice.click()
 
 def fill_form(driver, information):
+    remove_blocking_elements(driver)
     wait = WebDriverWait(driver, 10) # Definindo o wait geral da funcao
-
     # Preenche o nome do usuario
     input_firstname = wait.until(EC.visibility_of_element_located((By.ID, "firstName")))
     input_firstname.send_keys(f"{information['firstName']}")
@@ -104,11 +115,13 @@ def fill_form(driver, information):
     random.choice(options_city).click()
 
 def submit_form(driver):
+    remove_blocking_elements(driver)
     button_submit = driver.find_element(By.ID, "submit")
     button_submit.click()
     time.sleep(2) #Pausa visual
 
-def validate_popup(driver, texto_esperado):
+def validate_popup(driver):
+    remove_blocking_elements(driver)
     # 1. Configura a espera
     wait = WebDriverWait(driver, 30)
     # 2. Aguarda até que o modal esteja VISÍVEL na tela
@@ -116,5 +129,17 @@ def validate_popup(driver, texto_esperado):
     return modal_titulo.text
 
 def close_popup(driver):
-    button_close_popup = driver.find_element(By.ID, "closeLargeModal")
-    button_close_popup.click()
+    # 1. Tenta limpar a tela
+    remove_blocking_elements(driver)
+
+    wait = WebDriverWait(driver, 10)
+    
+    # 2. Espera o botão existir no DOM (não precisa estar visível/clicável para o JS funcionar, mas é bom garantir presença)
+    button_close_popup = wait.until(EC.presence_of_element_located((By.ID, "closeLargeModal")))
+    
+    # 3. Garante que ele está na tela (opcional para JS, mas ajuda em debugging visual)
+    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", button_close_popup)
+    
+    # 4. A SOLUÇÃO "NUCLEAR": Clique via JavaScript
+    # Isso ignora se tem banner, se tem footer ou se o elemento está escondido.
+    driver.execute_script("arguments[0].click();", button_close_popup)
