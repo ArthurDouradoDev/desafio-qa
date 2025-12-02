@@ -1,6 +1,6 @@
 import time
 from pages import table_page
-from utils.fake_info_generator_ui import generate_registration_form_data
+from utils.fake_info_generator import generate_registration_form_data
 
 def test_web_table_lifecycle(driver):
     print("Iniciando navegador...")
@@ -9,7 +9,7 @@ def test_web_table_lifecycle(driver):
     print("Navegando até Web table...")
     table_page.access_web_table(driver)
 
-    # --- 1: Criar novo registro ---
+    #1: Criar novo registro
     print("Criando novo registro...")
     table_page.click_add_record(driver)
 
@@ -17,37 +17,36 @@ def test_web_table_lifecycle(driver):
     table_page.fill_registration_form(driver, info)
     table_page.submit_form(driver)
 
-    # Validação: Busca pelo email e vê se aparece na grid
+    # Validacao: Busca pelo email e vê se aparece na grid
     print(f"Buscando registro criado: {info['userEmail']}")
     table_page.search_record(driver, info['userEmail'])
     
     # Assert
-    encontrou = table_page.check_record_presence(driver, info['userEmail'])
-    assert encontrou is True, f"Erro: O email {info['userEmail']} não foi encontrado na tabela após cadastro."
+    user_exists = table_page.check_record_presence(driver, info['userEmail'])
+    assert user_exists is True, f"Erro: O email {info['userEmail']} nao foi encontrado na tabela após cadastro."
 
-    # --- 2: Editar registro ---
+    #2 - Editar registro
     print("Editando registro (Adicionando sufixo ao sobrenome)...")
-    # Como já buscamos pelo email, o registro único está na tela. Basta clicar no edit.
     table_page.edit_record(driver, "Edited")
     
-    # Validação: Verifica se o sobrenome mudou na grid
-    novo_sobrenome = info['lastName'] + "Edited"
-    encontrou_editado = table_page.check_record_presence(driver, novo_sobrenome)
+    # Validacao: Verifica se o sobrenome mudou na grid
+    new_last_name = info['lastName'] + "Edited"
+    user_edited = table_page.check_record_presence(driver, new_last_name)
     
-    assert encontrou_editado is True, f"Erro: Sobrenome não foi atualizado para {novo_sobrenome}"
-    print("Edição validada com sucesso.")
+    assert user_edited is True, f"Erro: Sobrenome nao foi atualizado para {new_last_name}"
+    print("Edicao validada com sucesso.")
 
-    # --- 3: Deletar registro ---
+    #3 - Deletar registro
     print("Deletando registro...")
     table_page.delete_record(driver)
     
     # Limpa a busca para resetar
     table_page.clear_search(driver)
     
-    # Validação Final: Tenta buscar de novo e garante que NÃO encontra
+    # Validacao Final: Tenta buscar de novo e garante que NAO encontra
     table_page.search_record(driver, info['userEmail'])
-    encontrou_deletado = table_page.check_record_presence(driver, info['userEmail'])
+    user_deleted = table_page.check_record_presence(driver, info['userEmail'])
     
-    assert encontrou_deletado is False, "Erro: O registro deveria ter sido excluído, mas ainda está visível."
+    assert user_deleted is False, "Erro: O registro deveria ter sido excluido, mas ainda está visivel."
     
-    print("Ciclo Criar -> Editar -> Deletar finalizado com sucesso!")
+    print("Criacao, edicao e exclusao finalizados com sucesso!")

@@ -1,27 +1,22 @@
-from utils.user_generator import user_generator
+from utils.fake_info_generator import generate_api_user
 from services.api_services import create_user, generate_token, authorized_user, get_books, rent_books, get_user_details
-
-''' INSTRUÇÕES
-O Desafio resume-se ao fluxo abaixo:
- • Criar um usuário (https://demoqa.com/Account/v1/User) OK
- • Gerar um token de acesso (https://demoqa.com/Account/v1/GenerateToken) OK
- • Confirmar se o usuário criado está autorizado (https://demoqa.com/Account/v1/Authorized) OK
- • Listar os livros disponíveis (https://demoqa.com/BookStore/v1/Books) OK
- • Alugar dois livros de livre escolha (https://demoqa.com/BookStore/v1/Books) OK
- • Listar os detalhes do usuário com os livros escolhidos (https://demoqa.com/Account/v1/User/{userID}) OK
-'''
   
 def test_full_challenge():
   #1 - Criar o usuario
   print("- Criando o usuario...")
-  payload = user_generator()
+  payload = generate_api_user()
   create_user_response = create_user(payload)
   status_create_user = create_user_response.status_code
+
+  if status_create_user != 201:
+      print(f"ERRO AO CRIAR USUARIO: {create_user_response.text}")
+
   user_id = create_user_response.json()["userID"]
   assert status_create_user == 201, f"Falha! Esperava 201, mas retornou {status_create_user}"
   assert payload["userName"] == create_user_response.json()["username"]
   print(f"ID : {user_id}")
   print("")
+
 
   #2 - Gerar o token
   print("- Gerando o token...")
@@ -29,9 +24,10 @@ def test_full_challenge():
   status_generate_token = token_response.status_code
   token_data = token_response.json()
   token = token_data["token"]
-  assert status_generate_token == 200, f"Falha! Esperava 200, mas retornou {status_create_user}"
+  assert status_generate_token == 200, f"Falha! Esperava 200, mas retornou {status_generate_token}"
   print(f"Token : {token}")
   print("")
+
 
   #3 - Autorizar o usuario
   print("- Autorizando o usuario...")
@@ -41,6 +37,7 @@ def test_full_challenge():
   assert status_authorized_user == 200, f"Falha! Esperava 200, mas retornou {status_authorized_user}"
   print(f"Usuario Autorizado? R:{authorized_user_data}")
   print("")
+
 
   #4 - Buscar e listar os livros
   print("- Buscando os livros...")
@@ -57,7 +54,8 @@ def test_full_challenge():
     print("-------")
   print("")
 
-  #5 - Rent the books
+
+  #5 - Alugar os livros
   print("- Alugando os dois primeiros livros...")
   isbn_book_1 = books[0]['isbn']
   isbn_book_2 = books[1]['isbn']

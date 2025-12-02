@@ -1,5 +1,5 @@
 from pages import forms_page
-from utils.fake_info_generator_ui import generate_forms_data
+from utils.fake_info_generator import generate_forms_data
 
 def test_form(driver):
     print("Iniciando navegador")

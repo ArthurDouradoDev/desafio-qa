@@ -12,10 +12,8 @@ def test_new_window_interaction(driver):
     window_page.click_new_window_button(driver)
 
     print("Trocando o foco para a nova janela...")
-    # Essa função retorna o ID da janela original para usarmos depois
+    # Essa funcao retorna o ID da janela original para usarmos depois
     janela_original = window_page.switch_to_new_window(driver)
-
-    # --- AGORA O SELENIUM ESTÁ NA NOVA JANELA ---
     
     print("Validando o texto...")
     texto_capturado = window_page.get_new_window_text(driver)
@@ -24,7 +22,7 @@ def test_new_window_interaction(driver):
     assert texto_capturado == expected_text, f"Erro: Esperava '{expected_text}', mas veio '{texto_capturado}'"
     print(f"Sucesso! Texto encontrado: {texto_capturado}")
 
-    time.sleep(1) # Pausa visual opcional
+    time.sleep(1) # Pausa visual
 
     print("Fechando janela e retornando ao foco principal...")
     window_page.close_window_and_return(driver, janela_original)
